@@ -132,6 +132,45 @@ app.post('/soil-data', async (req, res) => {
 });
 
 // ===============================
+// NODE HEARTBEAT (ESP32)
+// ===============================
+// Sent by every node each cycle, even when the probe gives no reading,
+// so the dashboard can show the node as Online (or "no reading").
+app.post('/node-status', async (req, res) => {
+    try {
+        const { node_id, sensor_ok, rssi, ip } = req.body;
+
+        if (!node_id) {
+            return res.status(400).send("Missing node_id");
+        }
+
+        await db.ref(`node_status/${node_id}`).set({
+            node_id: String(node_id),
+            sensor_ok: sensor_ok !== false,
+            rssi: rssi !== undefined ? Number(rssi) : null,
+            ip: ip || null,
+            last_seen: new Date().getTime()
+        });
+
+        res.send("ok");
+    } catch (err) {
+        console.error("Database error:", err);
+        return res.status(500).send("Database error");
+    }
+});
+
+app.get('/node-status', async (req, res) => {
+    try {
+        const snapshot = await db.ref('node_status').once('value');
+        const data = snapshot.val();
+        res.json(data ? Object.values(data) : []);
+    } catch (err) {
+        console.error("Database error:", err);
+        return res.status(500).json({ error: 'Database query failed' });
+    }
+});
+
+// ===============================
 // NODES ROUTES
 // ===============================
 

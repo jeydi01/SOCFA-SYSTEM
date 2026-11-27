@@ -1,0 +1,19 @@
+date,time,zone,spot,flight,observer,observer_class,lcc_mean,growth_stage_dat,water_condition,standing_water_cm,weather,ndvi_class,ndvi_mean,cnn_class,drone_class,soil_class,final_class,final_score,sentinel_ndvi,handheld_ndvi,notes
+2026-11-12,16:10,,TEST-08,flight_20261112_161005,Farmer,Moderate,,,,,,Poor,0.13525283336639404,Healthy,Moderate,,,,,,punla
+2026-11-13,09:13,,TEST-10,flight_20261113_091337,Farmer,Poor,,,,,,Poor,0.09680505841970444,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,09:14,,TEST-11,flight_20261113_091449,Farmer,Poor,,,,,,Poor,0.09806551784276962,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,09:15,,TEST-12,flight_20261113_091532,Farmer,Poor,,,,,,Poor,0.09942198544740677,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,09:16,,TEST-13,flight_20261113_091618,Farmer,Poor,,,,,,Poor,0.09529026597738266,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,09:17,,TEST-14,flight_20261113_091701,Farmer,Poor,,,,,,Poor,0.07062961906194687,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,09:18,,TEST-15,flight_20261113_091810,Farmer,Poor,,,,,,Poor,0.08875643461942673,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,09:22,,TEST-17,flight_20261113_092223,Farmer,Poor,,,,,,Moderate,0.20424753427505493,Poor,Poor,,,,,,"land preparation, no crop"
+2026-11-13,13:00,,TEST-19,flight_20261113_130040,Farmer,Healthy,,,,,,Moderate,0.3136001527309418,Healthy,Moderate,,,,,,Bermuda grass
+2026-11-13,13:23,,TEST-20,flight_20261113_132358,Farmer,Moderate,,,,,,Moderate,0.22220708429813385,Healthy,Moderate,,,,,,"Standing crop, not yet harvested; reproductive stage; re-rated Moderate by the farmer upon review (originally Healthy)"
+2026-11-13,13:25,,TEST-21,flight_20261113_132512,Farmer,Moderate,,,,,,Moderate,0.21912287175655365,Healthy,Moderate,,,,,,"Standing crop, not yet harvested; reproductive stage; re-rated Moderate by the farmer upon review (originally Healthy)"
+2026-11-13,13:26,,TEST-22,flight_20261113_132624,Farmer,Moderate,,,,,,Moderate,0.19753682613372803,Healthy,Healthy,,,,,,"Standing crop, not yet harvested; reproductive stage; corrected to Moderate (farmer's rating)"
+2026-11-13,13:29,,TEST-23,flight_20261113_132902,Farmer,Moderate,,,,,,Moderate,0.2323785275220871,Healthy,Moderate,,,,,,"Standing crop, not yet harvested; ripening stage"
+2026-11-13,13:30,,TEST-24,flight_20261113_133047,Farmer,Moderate,,,,,,Moderate,0.23350295424461365,Healthy,Healthy,,,,,,"Standing crop, not yet harvested; ripening stage"
+2026-11-13,13:57,,TEST-25,flight_20261113_135733,Farmer,Healthy,,,,,,Moderate,0.30495214462280273,Healthy,Healthy,,,,,,"Standing crop, ready for harvest (maturity)"
+2026-11-13,13:59,,TEST-26,flight_20261113_135914,Farmer,Healthy,,,,,,Moderate,0.2976202964782715,Healthy,Healthy,,,,,,"Standing crop, ready for harvest (maturity)"
+2026-11-13,14:02,,TEST-27,flight_20261113_140222,Farmer,Healthy,,,,,,Moderate,0.3269869387149811,Healthy,Healthy,,,,,,"Standing crop, ready for harvest (maturity)"
+2026-11-13,14:03,,TEST-28,flight_20261113_140355,Farmer,Healthy,,,,,,Moderate,0.3002471625804901,Healthy,Healthy,,,,,,"Standing crop, ready for harvest (maturity)"

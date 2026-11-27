@@ -87,6 +87,21 @@
         .soil-row .sv { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
         .soil-note { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); }
 
+        /* Decision support: why this result + what to do */
+        .ds { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: 18px; }
+        .ds-head { font-size: 12px; font-weight: 600; color: var(--text-muted); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 8px; }
+        .ds-readings { display: flex; flex-direction: column; gap: 5px; }
+        .ds-row {
+            display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+            padding: 7px 10px; border-radius: 10px; background: var(--bg-subtle); font-size: 12.5px;
+        }
+        .ds-row .dn { font-weight: 600; }
+        .ds-row .dv { font-variant-numeric: tabular-nums; }
+        .ds-row .dv small { color: var(--text-muted); margin-left: 6px; }
+        .ds-actions { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.5; color: var(--text-secondary); }
+        .ds-actions b { color: var(--text-primary); }
+        .ds-basis { margin-top: 8px; font-size: 11.5px; color: var(--text-muted); }
+
 
         .card-title { display: flex; align-items: center; font-size: 15px; font-weight: 600; letter-spacing: -0.015em; margin-bottom: 10px; }
 
@@ -97,6 +112,8 @@
         }
         @media (max-width: 700px) {
             .based { grid-template-columns: minmax(0, 1fr); }
+            .ds { grid-template-columns: minmax(0, 1fr); }
+            .ds-row { grid-template-columns: 96px minmax(0, 1fr) auto; }
             .verdict { grid-template-columns: minmax(0, 1fr); }
         }
     </style>
@@ -155,7 +172,24 @@
                             <div class="verdict-why" id="v-why">Waiting for the drone and soil results…</div>
                         </section>
 
-                        <div class="based">
+                        <section class="card">
+                            <div class="panel-title"><i class="fas fa-lightbulb"></i> Decision support</div>
+                            <div class="ds">
+                                <div>
+                                    <div class="ds-head">Why this result</div>
+                                    <div class="ds-readings" id="ds-readings"></div>
+                                    <div class="ds-basis" id="ds-basis"></div>
+                                </div>
+                                <div>
+                                    <div class="ds-head">What to do</div>
+                                    <ol class="ds-actions" id="ds-actions"><li>Waiting for the drone and soil results…</li></ol>
+                                </div>
+                            </div>
+                        </section>
+
+                        <!-- Aerial and soil detail boxes: hidden (the dashboard shows one result, per the IPO
+                             diagram); still filled by the script, remove style="display:none" to show them -->
+                        <div class="based" style="display:none">
                             <section class="card">
                                 <div class="panel-title"><i class="fas fa-helicopter"></i> Aerial (drone · NDVI + CNN) <span class="chip c-none" id="a-chip">--</span></div>
                                 <div class="kv" id="a-kv"></div>
@@ -282,6 +316,7 @@
             }
         }
         document.getElementById('v-why').textContent = why;
+        renderDecisionSupport(d, cls);
 
         // Aerial panel
         chip(document.getElementById('a-chip'), ndvi.health_class, `${LABEL[ndvi.health_class]} ${pct(ndvi.confidence)}`);
@@ -317,6 +352,66 @@
 
         document.getElementById('last-update').textContent =
             new Date().toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit' });
+    }
+
+    // ── Decision support: the readings behind the result + what the farmer can do ──
+    const NDVI_HEALTHY = 0.55, NDVI_POOR = 0.15;          // Table 7 (ndvi_core.py)
+    const STATUS = { good: 'Good', moderate: 'Watch', bad: 'Problem' };
+    const mean = (rows, key) => rows.reduce((s, r) => s + r[key], 0) / rows.length;
+
+    function renderDecisionSupport(d, cls) {
+        const { ndvi, soil } = d;
+        const nodes = soil.nodes;
+        const avg = { ph: mean(nodes, 'ph'), ec: mean(nodes, 'ec'), humidity: mean(nodes, 'humidity'), temperature: mean(nodes, 'temperature') };
+        const rate = Object.fromEntries(RULES.map(([name, f]) => [name, f(avg)]));
+        const ecDsm = avg.ec / 1000;
+        const cropTone = TONE[ndvi.health_class];
+
+        const row = (name, value, ideal, tone) => `<div class="ds-row"><span class="dn">${name}</span>
+            <span class="dv">${value}<small>ideal ${ideal}</small></span><span class="chip c-${tone}">${STATUS[tone]}</span></div>`;
+        document.getElementById('ds-readings').innerHTML =
+            row('Crop (drone)', ndvi.ndvi_value != null ? `NDVI ${ndvi.ndvi_value.toFixed(2)}` : 'CNN only',
+                `≥ ${NDVI_HEALTHY}`, cropTone) +
+            row('Soil moisture', `${avg.humidity.toFixed(0)}%`, `≥ ${MOISTURE_HEALTHY_MIN.toFixed(0)}%`, rate['soil moisture']) +
+            row('Soil pH', avg.ph.toFixed(1), '6.5 – 7.5', rate['pH']) +
+            row('Salinity (EC)', `${ecDsm.toFixed(2)} dS/m`, '< 2 dS/m', rate['EC']) +
+            row('Soil temperature', `${avg.temperature.toFixed(1)} °C`, '≤ 32 °C', rate['temperature']);
+        document.getElementById('ds-basis').textContent =
+            `Soil values are the average of ${nodes.length} node${nodes.length === 1 ? '' : 's'} in the soil. ` +
+            `Result = ${LABEL[ndvi.health_class].toLowerCase()} crop from the air + ${soil.label.toLowerCase()} soil, combined 50/50.`;
+
+        // Actions: worst problems first
+        const actions = [];
+        const add = (tone, html) => actions.push({ rank: tone === 'bad' ? 0 : 1, html });
+        const m = avg.humidity.toFixed(0);
+        if (rate['soil moisture'] === 'bad')
+            add('bad', `<b>Irrigate now.</b> Soil moisture is ${m}%, at or below the wilting point (${WILTING_POINT}%). Bring water back so the paddy soil stays saturated.`);
+        else if (rate['soil moisture'] === 'moderate')
+            add('moderate', `<b>Irrigate soon.</b> Soil moisture is ${m}%, below the ${MOISTURE_HEALTHY_MIN.toFixed(0)}% a palay paddy needs. Keep the soil saturated or with shallow standing water.`);
+        if (rate['pH'] !== 'good')
+            add('moderate', avg.ph < 6.5
+                ? `<b>Soil is acidic (pH ${avg.ph.toFixed(1)}).</b> Have a soil test done and ask the municipal agriculturist whether liming is needed.`
+                : `<b>Soil is alkaline (pH ${avg.ph.toFixed(1)}).</b> Ask the municipal agriculturist; palay in alkaline soil can lack zinc.`);
+        if (rate['EC'] !== 'good')
+            add(rate['EC'], `<b>Salt is building up (EC ${ecDsm.toFixed(2)} dS/m).</b> Flush the field with fresh irrigation water and drain it${rate['EC'] === 'bad' ? '; avoid salty water and consult the municipal agriculturist' : ''}.`);
+        if (rate['temperature'] !== 'good')
+            add(rate['temperature'], `<b>Soil is hot (${avg.temperature.toFixed(1)} °C).</b> Keep shallow standing water to cool the soil.`);
+
+        const soilOk = Object.values(rate).every(t => t === 'good');
+        if (ndvi.health_class !== 'healthy' && soilOk)
+            add(ndvi.health_class === 'poor' ? 'bad' : 'moderate',
+                `<b>The crop looks ${LABEL[ndvi.health_class].toLowerCase()} but the soil readings are fine.</b> Walk the zone and check for pests, disease or nitrogen deficiency (compare leaves with the Leaf Color Chart).`);
+        else if (ndvi.health_class === 'healthy' && !soilOk)
+            add('moderate', `<b>The crop still looks healthy from the air.</b> Fixing the soil now can prevent stress before it shows.`);
+        else if (ndvi.health_class === 'poor')
+            add('bad', `<b>The crop looks poor from the air.</b> Walk the zone to confirm it (yellowing, gaps, pests or disease) and fix the soil problems listed here.`);
+        (d.probe_out || []).forEach(n =>
+            add('moderate', `<b>Node ${esc(n.node_id)}: probe not reading soil.</b> Push it fully into the soil; its reading was left out.`));
+
+        if (!actions.length)
+            actions.push({ rank: 2, html: '<b>No action needed.</b> Keep the current practices and check the zone again on the next visit.' });
+        document.getElementById('ds-actions').innerHTML =
+            actions.sort((a, b) => a.rank - b.rank).map(a => `<li>${a.html}</li>`).join('');
     }
 
     async function load(stale) {

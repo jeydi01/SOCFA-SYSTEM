@@ -1,66 +1,29 @@
-# SoCFA System
+# SoCFA
 
-Drone NDVI (Raspberry Pi 5 + RGB and NoIR cameras) + ESP32 soil sensor nodes → one field condition (Healthy / Moderate / Poor) per zone. Colegio de Muntinlupa.
+**IoT-based Soil Condition and Field Analysis with Normalizing Difference Vegetation Index (NDVI) Determination using Convolutional Neural Network (CNN) Algorithm integrating Drone and Wireless Sensor Nodes via ESP32 Communication**
 
-| Part | Folder | Runs on | Port |
-|---|---|---|---|
-| Website + soil API (Firebase) | `Backend/server.js` | laptop | 3000 |
-| NDVI, CNN, Random Forest, Field Assessment, drone import | `Thesis/app.py` | laptop | 5000 |
-| Camera capture + photo server | `Thesis/pi/` | Raspberry Pi | 8000 |
+SoCFA is a low-cost monitoring system that helps rice (palay) farmers assess the condition of their fields. It combines aerial imaging from a drone with soil measurements from wireless sensor nodes, and presents one overall field condition (Healthy, Moderate or Poor) with recommendations on a simple web dashboard.
 
-## Set up a laptop (Windows), once
+## How it works
 
-1. Install **Git**, **Node.js 24** (nodejs.org) and **Python 3.10** (python.org; tick "Add Python to PATH").
-2. Get the code:
-   ```
-   git clone https://github.com/jeydi01/SOCFA-SYSTEM.git
-   cd SOCFA-SYSTEM
-   ```
-3. Website packages:
-   ```
-   cd Backend
-   npm install
-   cd ..
-   ```
-4. Python packages (takes a while, TensorFlow is big):
-   ```
-   python -m venv .venv
-   .venv\Scripts\activate
-   pip install -r Thesis/requirements.txt
-   ```
-5. **Keys (not on GitHub).** Ask the team leader for the two key files, sent privately, and put them here:
-   - `Backend/firebase-key.json`
-   - `Thesis/serviceAccountKey.json`
+- **Drone imaging.** A Raspberry Pi 5 mounted on a drone captures paired images with an RGB camera and a NoIR camera fitted with a blue filter.
+- **Vegetation analysis.** NDVI is computed from the NoIR image, and a Convolutional Neural Network (CNN) classifies the RGB image. The two results are combined by late fusion into the drone result.
+- **Soil monitoring.** ESP32-based sensor nodes measure soil pH, electrical conductivity, moisture and temperature, and send the readings over Wi-Fi. A Random Forest model classifies the soil condition.
+- **Field assessment.** The drone and soil results are combined into the Overall Land and Crop Health Score (OLCHS), which gives the overall field condition.
+- **Dashboard.** Farmers view the NDVI analysis, the soil condition and the field assessment, together with decision support explaining why each result was given and what to do.
 
-   Never upload these files anywhere or commit them.
+## System components
 
-## Run it (every time)
+| Component | Description |
+|---|---|
+| Drone image system | Raspberry Pi 5, Raspberry Pi RGB camera, Raspberry Pi NoIR camera with blue filter |
+| Soil sensor nodes | ESP32 microcontroller, RS485 soil sensor (pH, EC, moisture, temperature), solar power |
+| Analysis | NDVI, CNN (TensorFlow/Keras), Random Forest (scikit-learn), late fusion |
+| Backend and database | Node.js (Express), Python (Flask), Firebase |
+| Dashboard | Web interface: NDVI Analysis, Soil Condition and Field Assessment pages |
 
-Open two terminals in the `SOCFA-SYSTEM` folder:
+## Researchers
 
-```
-cd Backend
-node server.js
-```
-
-```
-.venv\Scripts\activate
-cd Thesis
-python app.py
-```
-
-Then open **http://localhost:3000/ndvi.html** (also `soil.html`, `field.html`).
-
-## In the field
-
-- Connect the laptop to the team's phone hotspot **"no"**. The Pi only joins that hotspot; `app.py` finds it by itself.
-- Only one laptop should press **Take Photos** at a time (the Pi takes one capture at a time).
-- Before flying: follow `Thesis/data_collection/field_checklist.html`.
-
-## Get the latest version
-
-```
-git pull
-```
-
-Photos (`Thesis/captures/`) and training images are **not** on GitHub. Back them up to the team's Google Drive.
+Almarez, Bolivar, Facundo
+Bachelor of Science in Computer Engineering
+Colegio de Muntinlupa

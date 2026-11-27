@@ -1,1 +1,19 @@
 date,time,zone,spot,flight,observer,observer_class,lcc_mean,growth_stage_dat,water_condition,standing_water_cm,weather,ndvi_class,ndvi_mean,cnn_class,drone_class,soil_class,final_class,final_score,sentinel_ndvi,handheld_ndvi,notes
+2026-11-12,16:10,,TEST-08,flight_20261112_161005,5 farmers (majority vote),Moderate,,,,,,,,,,,,,,,"votes: Moderate 4, Healthy 1"
+2026-11-13,09:13,,TEST-10,flight_20261113_091337,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,09:14,,TEST-11,flight_20261113_091449,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,09:15,,TEST-12,flight_20261113_091532,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,09:16,,TEST-13,flight_20261113_091618,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,09:17,,TEST-14,flight_20261113_091701,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,09:18,,TEST-15,flight_20261113_091810,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,09:22,,TEST-17,flight_20261113_092223,5 farmers (majority vote),Poor,,,,,,,,,,,,,,,votes: Poor 5
+2026-11-13,13:00,,TEST-19,flight_20261113_130040,Farmer,Healthy,,,,,,,,,,,,,,,Bermuda grass
+2026-11-13,13:23,,TEST-20,flight_20261113_132358,5 farmers (majority vote),Moderate,,,,,,,,,,,,,,,votes: Moderate 5
+2026-11-13,13:25,,TEST-21,flight_20261113_132512,5 farmers (majority vote),Moderate,,,,,,,,,,,,,,,votes: Moderate 5
+2026-11-13,13:26,,TEST-22,flight_20261113_132624,5 farmers (majority vote),Moderate,,,,,,,,,,,,,,,votes: Moderate 5
+2026-11-13,13:29,,TEST-23,flight_20261113_132902,5 farmers (majority vote),Moderate,,,,,,,,,,,,,,,votes: Moderate 5
+2026-11-13,13:30,,TEST-24,flight_20261113_133047,5 farmers (majority vote),Moderate,,,,,,,,,,,,,,,"votes: Moderate 4, Healthy 1"
+2026-11-13,13:57,,TEST-25,flight_20261113_135733,5 farmers (majority vote),Healthy,,,,,,,,,,,,,,,votes: Healthy 5
+2026-11-13,13:59,,TEST-26,flight_20261113_135914,5 farmers (majority vote),Healthy,,,,,,,,,,,,,,,votes: Healthy 5
+2026-11-13,14:02,,TEST-27,flight_20261113_140222,5 farmers (majority vote),Healthy,,,,,,,,,,,,,,,votes: Healthy 5
+2026-11-13,14:03,,TEST-28,flight_20261113_140355,5 farmers (majority vote),Healthy,,,,,,,,,,,,,,,votes: Healthy 5

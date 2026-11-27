@@ -1,0 +1,4 @@
+method,n,accuracy,kappa,macro_f1,recall_Healthy,recall_Moderate,recall_Poor,precision_Healthy,precision_Moderate,precision_Poor
+Drone (NDVI + CNN),18,0.8333,0.7488,0.8182,0.8,0.6667,1.0,0.6667,0.8,1.0
+NDVI only (NoIR),18,0.6111,0.3971,0.4818,0.0,0.8333,0.8571,0.0,0.4545,0.8571
+CNN only (RGB),18,0.6667,0.5091,0.5417,1.0,0.0,1.0,0.4545,0.0,1.0

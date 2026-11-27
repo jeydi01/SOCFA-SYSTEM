@@ -358,6 +358,10 @@ function showAutoResult(r, isNewArrival) {
 }
 
 // ─── Render Results ───────────────────────────────────────────────────────────
+// Farmer view shows only the final result (objective 1). true = also show the NDVI
+// class shares and the CNN + NDVI breakdown (testing, defense).
+const SHOW_DETAILS = false;
+
 function renderResults(result) {
     const container = document.getElementById('results-content');
     if (!container) return;
@@ -411,6 +415,10 @@ function renderResults(result) {
                 <i class="fas fa-circle-info"></i> No NDVI for this photo — NDVI needs the NoIR photo, which comes with each drone capture.
                 Pick a capture <b>From Drone</b> for the NDVI result.
             </div>`}
+            <div class="result-advice" style="margin:12px 0 0;padding:10px 12px;border-radius:10px;font-size:13px;line-height:1.55;background:${c.bg};color:var(--text-primary);">
+                ${c.rec} See <b>Field Assessment</b> for what to do, based on the soil readings too.
+            </div>
+            ${SHOW_DETAILS ? `
             ${hasNdvi && usesRed ? alignmentLine(result.alignment) : ''}
             ${hasNdvi ? ndviSection('NDVI', result.ndvi_shares, ndviMean, th, cfg, false, '') : ''}
 
@@ -438,7 +446,7 @@ function renderResults(result) {
                     <div><b>CNN</b> (RGB photo): ${partLine(result.cnn_probabilities)}</div>
                     <div><b>NDVI</b> (share of area): ${partLine(result.ndvi_shares)}</div>
                 </div>` : ''}
-            </div>
+            </div>` : ''}
 
         </div>
     `;

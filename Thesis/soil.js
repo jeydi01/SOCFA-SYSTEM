@@ -6,6 +6,11 @@ let nodeList = [
     { id: 3, name: 'Node 3' },
 ];
 
+// Nodes whose hardware is broken: shown as "Under repair" instead of "Offline".
+// As soon as a node sends again (e.g. a replacement ESP32), it shows Online as usual.
+const NODES_UNDER_REPAIR = [3];
+const ONLINE_SECONDS = 60;
+
 // ─── Init ────────────────────────────────────────────────────────────────────
 document.addEventListener('DOMContentLoaded', () => {
     updateTime();
@@ -227,6 +232,12 @@ async function fetchSensorStatus() {
     try {
         const response = await fetch('http://localhost:3000/soil-data');
         const data = await response.json();
+        // Heartbeats: a node is online even when its probe gives no reading
+        let beats = [];
+        try {
+            const hb = await fetch('http://localhost:3000/node-status');
+            if (hb.ok) beats = await hb.json();
+        } catch (e) { /* older server.js without /node-status: readings only */ }
         const now = new Date();
         let latestTimestamp = null;
 
@@ -234,20 +245,31 @@ async function fetchSensorStatus() {
             const nodeData = data
                 .filter(d => Number(d.node_id) === node.id)
                 .sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp))[0];
+            const beat = beats.find(b => Number(b.node_id) === node.id);
 
             const indicator = document.getElementById(`sensor-${node.id}-indicator`);
             const statusText = document.getElementById(`sensor-${node.id}-status`);
 
-            if (indicator && statusText && nodeData) {
-                const lastTime = new Date(nodeData.timestamp);
+            if (indicator && statusText && (nodeData || beat)) {
+                const readingTime = nodeData ? new Date(nodeData.timestamp) : null;
+                const beatTime = beat ? new Date(beat.last_seen) : null;
+                const lastTime = [readingTime, beatTime].filter(Boolean).sort((a, b) => b - a)[0];
                 const diffSeconds = (now - lastTime) / 1000;
-                if (!latestTimestamp || lastTime > latestTimestamp) latestTimestamp = lastTime;
+                if (readingTime && (!latestTimestamp || readingTime > latestTimestamp)) latestTimestamp = readingTime;
+                const noReading = beat && beat.sensor_ok === false && (now - beatTime) / 1000 < 60;
 
-                if (diffSeconds < 60) {
+                if (diffSeconds < 60 && noReading) {
+                    indicator.style.backgroundColor = '#f59e0b';
+                    indicator.style.boxShadow = '0 0 8px rgba(245,158,11,0.5)';
+                    statusText.textContent = 'Online · no reading';
+                    statusText.style.color = '#f59e0b';
+                    statusText.title = 'The node is connected but its probe is not answering. Check the probe cable.';
+                } else if (diffSeconds < 60) {
                     indicator.style.backgroundColor = '#10b981';
                     indicator.style.boxShadow = '0 0 8px rgba(16,185,129,0.5)';
                     statusText.textContent = 'Online';
                     statusText.style.color = '#10b981';
+                    statusText.title = '';
                 } else {
                     indicator.style.backgroundColor = '#ef4444';
                     indicator.style.boxShadow = 'none';
@@ -259,6 +281,13 @@ async function fetchSensorStatus() {
                 indicator.style.boxShadow = 'none';
                 statusText.textContent = 'Offline';
                 statusText.style.color = '#ef4444';
+            }
+            if (indicator && statusText && statusText.textContent === 'Offline' && NODES_UNDER_REPAIR.includes(node.id)) {
+                indicator.style.backgroundColor = '#9ca3af';
+                indicator.style.boxShadow = 'none';
+                statusText.textContent = 'Under repair';
+                statusText.style.color = '#6b7280';
+                statusText.title = 'This node\'s ESP32 is being replaced. It is left out of the soil condition and the Field Assessment.';
             }
         });
 
@@ -470,6 +499,12 @@ function updateParametersForNode(node, range = 'realtime') {
     fetch(`http://localhost:3000/soil-data/${node}?range=${range}`)
         .then(res => res.json())
         .then(dataArray => {
+            const fresh = dataArray && dataArray.length > 0 &&
+                (Date.now() - Number(dataArray[0].timestamp)) / 1000 < ONLINE_SECONDS;
+            if (NODES_UNDER_REPAIR.includes(Number(node)) && !fresh) {
+                showUnderRepair(node);              // don't show its old readings as current
+                return;
+            }
             if (!dataArray || dataArray.length === 0) {
                 clearParameterCards();
                 return;
@@ -557,6 +592,22 @@ function showProbeWarning(data) {
         <div class="rec-card overall-card">
             <h3>Check probe: not reading soil</h3>
             <p>This node reads ${data.humidity}% moisture and ${(data.ec / 1000).toFixed(2)} dS/m EC. Real soil never reads exactly 0, so the probe is likely out of the soil or not in contact with it. Push the probe fully into the soil. This reading is left out of the soil condition and the Field Assessment.</p>
+        </div>
+    `;
+}
+
+function showUnderRepair(node) {
+    clearParameterCards();
+    const rec = document.getElementById('recommendation-section');
+    if (rec) rec.innerHTML = `
+        <div class="recommendation-header" style="grid-column: 1 / -1; margin-bottom: 16px;">
+            <h2 class="section-title" style="font-size: 1.25rem; font-weight: 600; color: var(--text-primary); display: flex; align-items: center; gap: 10px; margin: 0;">
+                <i class="fas fa-lightbulb" style="color: var(--text-primary);"></i> Recommendations
+            </h2>
+        </div>
+        <div class="rec-card overall-card">
+            <h3>Node ${escapeHtml(String(node))} is under repair</h3>
+            <p>This node's ESP32 is being replaced, so it has no current readings. The soil condition and the Field Assessment use the other nodes in the soil. Once the new board is installed and sending, this node shows Online again by itself.</p>
         </div>
     `;
 }
