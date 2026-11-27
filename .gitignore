@@ -41,3 +41,15 @@ Thesis/red_ndvi_calibration.invalid.json
 .idea/
 Thumbs.db
 .DS_Store
+
+# ── Kept on the laptop only (GitHub shows the web frontend, server.js and ESP32 firmware) ──
+Thesis/*.py
+Thesis/pi/
+Thesis/data_collection/
+Thesis/model/
+Thesis/mockup_assets/
+Thesis/*.json
+Thesis/*.csv
+Thesis/*.jpg
+Thesis/requirements.txt
+Thesis/NDVI_README.md
